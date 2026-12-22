@@ -1,0 +1,16 @@
+.ac-author-chip{
+  display:inline;
+  color:inherit;
+  cursor:pointer;
+  border-radius:4px;
+  transition:color .15s ease, text-decoration-color .15s ease;
+}
+.ac-author-chip:hover{
+  color:#f0c47a;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.ac-author-sep{
+  opacity:.55;
+  margin:0 3px;
+}

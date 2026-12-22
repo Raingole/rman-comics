@@ -1,0 +1,442 @@
+const $=id=>document.getElementById(id);
+let csrf='', library=[], query='', mode='title', page=1, polling=null;
+function notice(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(notice.timer);notice.timer=setTimeout(()=>$('notice').hidden=true,3500)}
+async function api(path,opts={}){
+ const r=await fetch(path,{...opts,mode:'same-origin',credentials:'same-origin',redirect:'error',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf,...opts.headers}});
+ const d=await r.json();if(!r.ok)throw Error(d.error||'请求失败');return d;
+}
+function el(tag,cls,text){let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function pixMedia(url){return typeof url==='string'&&url.startsWith('/api/pixiv-media/')?url:'/api/preview?url='+encodeURIComponent(url||'')}
+function view(which){if(which!=='author'&&location.hash.startsWith('#pixiv-user/'))history.replaceState(null,'',location.pathname+location.search);$('settingsView').hidden=which!=='settings';$('libraryView').hidden=which!=='library';$('searchView').hidden=which!=='search';$('authorView').hidden=which!=='author';$('followingView').hidden=which!=='following';$('rankView').hidden=which!=='rank';$('libraryTab').classList.toggle('active',which==='library');$('searchTab').classList.toggle('active',which==='search'||which==='author');$('followingTab').classList.toggle('active',which==='following');$('rankTab').classList.toggle('active',which==='rank');$('settingsTab').classList.toggle('active',which==='settings');if(which==='library')loadLibrary();if(which==='following')loadFollowing();if(which==='rank')loadRank()}
+function grid(target,items,local){
+ let g=$(target);g.replaceChildren();
+ if(!items.length){g.append(el('div','empty',local?'图库暂无匹配作品':'没有找到匹配作品'));return}
+ for(const x of items){
+  let card=el('article','card'), img=el('img','cover');img.loading='lazy';img.alt=x.title;
+  img.src=local?'/api/image/'+x.id+'/cover':pixMedia(x.thumb);
+  if(local)img.onclick=()=>read(x);
+  let body=el('div','card-body');body.append(el('div','title',x.title),el('div','author',x.source==='jm'?'JMComic · '+x.author:x.author+' · UID '+x.authorId),el('div','meta',(x.source==='jm'?'':'ID ')+x.id+' · '+x.pages+' 页'));
+  if(local&&x.tags?.length){let tags=el('div','tag-list');for(let tag of x.tags){let t=el('button','tag-chip',tag);t.onclick=()=>{$('libraryTag').value=tag;renderLibrary()};tags.append(t)}body.append(tags)}
+  let b=el('button','',local?'阅读':'保存到图库');b.onclick=()=>local?read(x):save(x.id);body.append(b);card.append(img,body);g.append(card);
+ }
+}
+function updateTagOptions(){
+ let select=$('libraryTag'),current=select.value;
+ let tags=[...new Set(library.flatMap(x=>Array.isArray(x.tags)?x.tags:[]))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+ select.replaceChildren();let all=el('option','','全部标签');all.value='';select.append(all);
+ for(let tag of tags){let opt=el('option','',tag);opt.value=tag;select.append(opt)}
+ select.value=tags.includes(current)?current:'';
+}
+function renderLibrary(){let q=$('localSearch').value.trim().toLowerCase(),tag=$('libraryTag').value;grid('localGrid',library.filter(x=>(!tag||(x.tags||[]).includes(tag))&&[x.title,x.author,x.id,x.authorId].some(v=>String(v).toLowerCase().includes(q))),true)}
+let tagPolling=false;
+async function pollTags(){
+ if(tagPolling)return;tagPolling=true;
+ try{
+  let s=await api('/api/library-tags');
+  while(s.running){$('refreshTags').textContent='更新中 '+s.done+'/'+s.total;await new Promise(r=>setTimeout(r,2000));s=await api('/api/library-tags')}
+  $('refreshTags').textContent='更新标签';
+  if(s.failed)notice('部分标签暂时无法更新');
+  library=(await api('/api/library')).items;updateTagOptions();renderLibrary();
+ }catch(e){$('refreshTags').textContent='更新标签'}finally{tagPolling=false}
+}
+async function loadLibrary(){try{library=(await api('/api/library')).items;updateTagOptions();renderLibrary();let s=await api('/api/library-tags');if(s.running)pollTags()}catch(e){notice(e.message)}}
+$('libraryTag').onchange=renderLibrary;
+$('refreshTags').onclick=async()=>{try{await api('/api/library-tags',{method:'POST'});pollTags()}catch(e){notice(e.message)}};
+setInterval(()=>{if(!$('app').hidden&&!$('libraryView').hidden&&!tagPolling)loadLibrary()},60000);
+let source='jm', jmOrder='latest', pixTab='art', favorites=[], followingAuthors=[], authorNovelId='', authorBookmarkId='', searchGeneration=0, authorOrigin='search';
+const jmModes=[['site','站内搜索'],['id','车号'],['work','作品名'],['author','作者'],['tag','标签'],['actor','角色']];
+const pixModes={
+ art:[['title','作品名'],['author','作者昵称'],['authorId','作者 ID'],['id','作品 ID'],['tag','标签']],
+ novel:[['title','小说名'],['id','小说 ID'],['tag','标签']],
+ author:[['author','作者昵称'],['authorId','作者 ID']]
+};
+let jmLineTimer;
+async function updateJmLineHint(){
+ clearTimeout(jmLineTimer);
+ if($('source').value!=='jm')return;
+ try{
+  const d=await api('/api/jm-lines');
+  if($('source').value!=='jm')return;
+  const best=d.lines.find(x=>x.ok);
+  $('searchHint').textContent=best
+   ?'JM 自动线路 · '+best.host+' · '+best.ms+' ms · 每 5 分钟测速'
+   :d.running?'JM 正在测试备用线路…':'JM 暂无通过测速的线路，将继续尝试';
+  jmLineTimer=setTimeout(updateJmLineHint,d.running?10000:300000);
+ }catch(e){if($('source').value==='jm')jmLineTimer=setTimeout(updateJmLineHint,30000)}
+}
+function updateSearchMode(){
+ let src=$('source').value, select=$('mode');select.replaceChildren();
+ let choices=src==='jm'?jmModes:(pixModes[pixTab]||[]);
+ for(let [value,label] of choices){let opt=el('option','',label);opt.value=value;select.append(opt)}
+ $('pixivNav').hidden=src!=='pixiv';
+ $('searchHint').textContent=src==='jm'?'JMComic 支持车号、作品、作者、标签和角色搜索。': 'Pixiv 搜索与排行榜使用已连接账号的权限，收藏保存在图库。';
+ if(src==='jm')updateJmLineHint();else clearTimeout(jmLineTimer);
+ let special=src==='pixiv'&&(['rank','favorites'].includes(pixTab)||!!authorBookmarkId);
+ $('searchForm').hidden=special;
+ $('pixivFilters').hidden=!special;
+ $('rankKind').hidden=$('rankPeriod').hidden=!(special&&pixTab==='rank');
+ $('favoriteScope').hidden=!(special&&pixTab==='favorites');
+ $('authorBookmarkKind').hidden=!(src==='pixiv'&&authorBookmarkId);
+ document.querySelectorAll('[data-pix]').forEach(b=>b.classList.toggle('selected',b.dataset.pix===pixTab));
+ updateSearchInput();
+}
+function updateSearchInput(){
+ let m=$('mode').value;
+ $('query').placeholder=m==='id'?($('source').value==='jm'?'输入 JM 车号':'输入作品 ID'):m==='authorId'?'输入作者 ID':'输入搜索关键词';
+ $('jmOrder').hidden=$('source').value!=='jm'||m==='id';
+}
+$('source').onchange=()=>{searchGeneration++;updateSearchMode();$('results').replaceChildren();$('next').hidden=true};
+$('mode').onchange=updateSearchInput;
+document.querySelectorAll('[data-pix]').forEach(b=>b.onclick=()=>{
+ searchGeneration++;pixTab=b.dataset.pix;authorNovelId='';authorBookmarkId='';page=1;updateSearchMode();$('results').replaceChildren();$('next').hidden=true;
+ if(['rank','favorites'].includes(pixTab))search();
+});
+for(let id of ['rankKind','rankPeriod','favoriteScope','authorBookmarkKind'])$(id).onchange=()=>{page=1;search()};
+updateSearchMode();
+async function refreshFavorites(){try{favorites=(await api('/api/pixiv-favorites')).items}catch{}}
+async function refreshFollowing(){try{followingAuthors=(await api('/api/following')).items}catch{}}
+function followButton(id){
+ let b=el('button','quiet',followingAuthors.some(a=>a.id===String(id))?'取消关注':'关注');
+ b.onclick=async()=>{
+  b.disabled=true;
+  try{
+   let exists=followingAuthors.some(a=>a.id===String(id));
+   await api('/api/following/'+id,{method:exists?'DELETE':'POST'});
+   await refreshFollowing();b.textContent=exists?'关注':'取消关注';notice(exists?'已取消关注':'已关注作者');
+   if(!$('followingView').hidden)renderFollowing();
+  }catch(e){notice(e.message)}finally{b.disabled=false}
+ };
+ return b;
+}
+function renderFollowing(){
+ let g=$('followingGrid');g.replaceChildren();
+ if(!followingAuthors.length){g.append(el('div','empty','还没有关注的作者'));return}
+ for(let a of followingAuthors)authorCard(a,g);
+}
+async function loadFollowing(){try{await refreshFollowing();renderFollowing()}catch(e){notice(e.message)}}
+function isFavorite(kind,id){return favorites.some(f=>f.kind===kind&&f.id===String(id))}
+async function toggleFavorite(kind,x,button){
+ try{
+  let exists=isFavorite(kind,x.id);
+  await api('/api/pixiv-favorites',{method:exists?'DELETE':'POST',body:JSON.stringify({...x,kind,id:String(x.id),title:x.title||x.name||''})});
+  await refreshFavorites();button.textContent=exists?'收藏':'取消收藏';notice(exists?'已取消收藏':'已收藏到图库');
+  if(pixTab==='favorites')search();
+ }catch(e){notice(e.message)}
+}
+function favoriteButton(kind,x){let b=el('button','quiet',isFavorite(kind,x.id)?'取消收藏':'收藏');b.onclick=()=>toggleFavorite(kind,x,b);return b}
+function openAuthor(id){openAuthorPage(id,'home')}
+function openAuthorNovels(id){openAuthorPage(id,'novel')}
+function openAuthorBookmarks(id){openAuthorPage(id,'bookmarks')}
+let previewGeneration=0;
+async function loadPreview(title,fetchWork,retry){
+ const generation=++previewGeneration;
+ $('readerTitle').textContent=title||'预览';
+ $('jmChapter').hidden=true;$('pageControls').hidden=true;
+ $('readerMode').disabled=true;
+ $('readerPages').replaceChildren(el('p','preview-status','正在加载预览…'));
+ if(!$('reader').open)$('reader').showModal();
+ try{
+  const work=await fetchWork();
+  if(generation!==previewGeneration||!$('reader').open)return;
+  $('readerMode').disabled=false;read(work);
+ }catch(e){
+  if(generation!==previewGeneration||!$('reader').open)return;
+  const message=el('p','preview-status',e.message||'预览加载失败');
+  const button=el('button','quiet','重试');button.onclick=retry;
+  $('readerPages').replaceChildren(message,button);
+ }
+}
+function previewArt(x){return loadPreview(x.title,async()=>{
+ const d=await api('/api/pixiv-art-pages/'+x.id);
+ if(!d.urls?.length)throw Error('暂无预览图片');
+ return {...x,artUrls:d.urls,pages:d.urls.length};
+},()=>previewArt(x))}
+async function readNovel(x){try{
+ notice('正在加载小说');let d=await api('/api/pixiv-novel/'+x.id);
+ $('novelTitle').textContent=d.title+' · '+d.author;
+ $('novelText').textContent=d.content.replaceAll('[newpage]','\n\n').replace(/\[chapter:([^\]]+)\]/g,'\n$1\n');
+ $('novelReader').showModal();$('notice').hidden=true;
+}catch(e){notice(e.message)}}
+$('closeNovel').onclick=()=>$('novelReader').close();
+function authorCard(a,g){
+ let card=el('article','card'),body=el('div','card-body');
+ if(a.thumb){let im=el('img','cover');im.loading='lazy';im.alt=a.name||a.title;im.src=pixMedia(a.thumb);card.append(im)}
+ body.append(el('div','title',a.name||a.title),el('div','meta','作者 UID '+a.id));
+ let b=el('button','','打开作者主页');b.onclick=()=>openAuthor(a.id);body.append(b,followButton(a.id),favoriteButton('author',{...a,title:a.name||a.title}));card.append(body);g.append(card);
+}
+function pixCard(x,g,kind,showAuthor=true){
+ let card=el('article','card'),body=el('div','card-body');
+ if(x.thumb){let img=el('img','cover');img.loading='lazy';img.alt=x.title;img.src=pixMedia(x.thumb);img.onclick=()=>kind==='novel'?readNovel(x):previewArt(x);card.append(img)}
+ body.append(el('div','title',(x.rank?'#'+x.rank+' · ':'')+x.title));
+ if(showAuthor&&x.authorId){let a=el('button','author-link','Pixiv · '+(x.author||'作者'));a.onclick=()=>openAuthor(x.authorId);body.append(a)}
+ else body.append(el('div','author','Pixiv · '+(x.author||'')));
+ body.append(el('div','meta','ID '+x.id));
+ if(x.tags?.length)body.append(tagList(x.tags.slice(0,5)));
+ let b=el('button','',kind==='novel'?'阅读小说':'预览');b.onclick=()=>kind==='novel'?readNovel(x):previewArt(x);
+ body.append(b,favoriteButton(kind,x));
+ if(kind==='art'){let saveButton=el('button','quiet','保存到图库');saveButton.onclick=()=>save(x.id);body.append(saveButton)}
+ card.append(body);g.append(card);
+}
+function tagList(tags){
+ let list=el('div','tag-list');for(let tag of tags)list.append(el('span','tag-chip',tag));return list;
+}
+function jmCard(x,g){
+ let card=el('article','card'),body=el('div','card-body'),cover=el('img','cover');
+ cover.loading='lazy';cover.alt=x.title;cover.src='/api/jm-cover/'+x.id;cover.onclick=()=>previewJm(x.id);card.append(cover);
+ body.append(el('div','title',(x.rank?'#'+x.rank+' · ':'')+x.title),el('div','author','JMComic'),el('div','meta','JM'+x.id));
+ if(Array.isArray(x.tags)&&x.tags.length)body.append(tagList(x.tags.slice(0,5)));
+ let p=el('button','','预览');p.onclick=()=>previewJm(x.id);let s=el('button','','保存到图库');s.onclick=()=>saveJm(x.id);
+ body.append(p,s);card.append(body);g.append(card);
+}
+async function jmSearch(params,generation){
+ for(let i=0;i<120;i++){
+  if(generation!==searchGeneration)return null;
+  let d=await api('/api/jm-search?'+new URLSearchParams(params));
+  if(!d.pending)return d;
+  await new Promise(resolve=>setTimeout(resolve,1000));
+ }
+ throw Error('JM 响应超时，请重试');
+}
+async function search(){
+ const generation=++searchGeneration;
+ const g=$('results');g.replaceChildren(el('div','empty','正在搜索…'));$('next').hidden=true;
+ source=$('source').value;mode=$('mode').value;jmOrder=$('jmOrder').value;
+ try{
+  let d,kind='art';
+  if(source==='jm')d=await jmSearch({q:query,mode,page,order:jmOrder},generation);
+  else if(pixTab==='rank'){kind=$('rankKind').value==='novel'?'novel':'art';d=await api('/api/pixiv-rank?'+new URLSearchParams({kind:$('rankKind').value,period:$('rankPeriod').value,page}))}
+  else if(pixTab==='favorites'){
+   await refreshFavorites();let scope=$('favoriteScope').value;
+   if(scope==='local')d={items:favorites,more:false};
+   else {let [k,v]=scope.split('-');kind=k;d=await api('/api/pixiv-bookmarks?'+new URLSearchParams({kind:k,visibility:v,page}))}
+  }
+  else if(pixTab==='author'&&authorBookmarkId){kind=$('authorBookmarkKind').value;d=await api('/api/pixiv-author-bookmarks/'+authorBookmarkId+'?'+new URLSearchParams({kind,page}))}
+  else if(pixTab==='author'&&authorNovelId){kind='novel';d=await api('/api/pixiv-author-novels/'+authorNovelId+'?page='+page)}
+  else if(pixTab==='novel'){kind='novel';d=await api('/api/pixiv-novels?'+new URLSearchParams({q:query,mode,page}))}
+  else d=await api('/api/search?'+new URLSearchParams({q:query,mode,page}));
+  if(generation!==searchGeneration||!d)return;
+  if(source==='pixiv')await refreshFavorites();
+  if(generation!==searchGeneration)return;
+  g.replaceChildren();
+  if(source==='jm'){
+   if(d.line)$('searchHint').textContent='JM 本次搜索线路 · '+d.line+' · 每 5 分钟测速';
+   for(let x of d.items||[])jmCard(x,g);
+  }else{
+   for(let a of d.authors||[])authorCard(a,g);
+   for(let x of d.items||[]){
+    let k=pixTab==='favorites'&&$('favoriteScope').value==='local'?x.kind:kind;
+    if(k==='author')authorCard(x,g);else pixCard(x,g,k);
+   }
+  }
+  if(!g.children.length)g.append(el('div','empty','没有找到匹配作品'));
+  $('next').hidden=!d.more;
+ }catch(e){if(generation===searchGeneration)g.replaceChildren(el('div','empty',e.message))}
+}
+let authorState=null, authorRequest=0;
+function authorHash(id,tab){return '#pixiv-user/'+id+'/'+tab}
+function openAuthorPage(id,tab='home',restore=false){
+ id=String(id);if(!/^\d+$/.test(id))return;
+ if(!restore)authorOrigin=$('followingView').hidden?'search':'following';
+ let fromApp=!restore||!!history.state?.fromApp;
+ if(!restore)history.pushState({pixivAuthor:id,tab,fromApp:true},'',authorHash(id,tab));
+ authorState={id,tab,filter:tab==='bookmarks'?'art':'illust',page:1,profile:null,fromApp};
+ view('author');$('authorName').textContent='加载作者…';$('authorBio').textContent='';
+ $('authorAvatar').hidden=true;$('authorActions').replaceChildren();$('authorResults').replaceChildren();
+ loadAuthorProfile(authorState);
+}
+async function loadAuthorProfile(state){
+ try{
+  let p=await api('/api/pixiv-author/'+state.id);if(authorState!==state)return;
+  state.profile=p;await Promise.all([refreshFavorites(),refreshFollowing()]);if(authorState!==state)return;
+  $('authorName').textContent=p.name+(p.premium?' · Premium':'');
+  $('authorBio').textContent=p.comment||'';
+  let avatar=$('authorAvatar');avatar.hidden=!p.thumb;if(p.thumb)avatar.src=pixMedia(p.thumb);
+  $('authorActions').replaceChildren(el('span','muted','UID '+p.id+' · 插画 '+p.counts.illusts+' · 漫画 '+p.counts.manga+' · 小说 '+p.counts.novels),
+   followButton(p.id),favoriteButton('author',{id:p.id,title:p.name,thumb:p.thumb}));
+  renderAuthor();
+ }catch(e){if(authorState===state)$('authorResults').replaceChildren(el('div','empty',e.message))}
+}
+function setAuthorTab(tab){
+ if(!authorState)return;
+ authorState.tab=tab;authorState.filter=tab==='bookmarks'?'art':'illust';authorState.page=1;
+ history.replaceState({pixivAuthor:authorState.id,tab,fromApp:authorState.fromApp},'',authorHash(authorState.id,tab));
+ renderAuthor();
+}
+function addAuthorSection(title,items,kind,tab,filter){
+ let root=$('authorResults'),head=el('div','heading'),h=el('h2','',title),b=el('button','quiet','查看全部');
+ b.onclick=()=>{setAuthorTab(tab);if(filter&&authorState){authorState.filter=filter;$('authorFilter').value=filter;renderAuthor()}};
+ head.append(h,b);root.append(head);
+ let grid=el('div','grid');root.append(grid);
+ if(!items.length)grid.append(el('div','empty','暂无精选作品'));
+ else for(let x of items)pixCard(x,grid,kind,false);
+}
+async function renderAuthor(){
+ let state=authorState;if(!state?.profile)return;
+ let request=++authorRequest,root=$('authorResults'),tab=state.tab;
+ document.querySelectorAll('[data-author-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.authorTab===tab));
+ let filter=$('authorFilter');filter.replaceChildren();$('authorFilters').hidden=!['art','bookmarks'].includes(tab);
+ if(tab==='art'||tab==='bookmarks'){
+  let choices=tab==='art'?[['illust','插画'],['manga','漫画']]:[['art','收藏的插画与漫画'],['novel','收藏的小说']];
+  for(let [v,label] of choices){let o=el('option','',label);o.value=v;filter.append(o)}
+  filter.value=state.filter;
+ }
+ $('authorNext').hidden=true;root.replaceChildren();
+ if(tab==='home'){
+  let p=state.profile;addAuthorSection('精选插画与漫画',p.art,'art','art','illust');
+  addAuthorSection('精选小说',p.novels,'novel','novel');return;
+ }
+ root.append(el('div','empty','正在加载…'));
+ try{
+  let path,kind='art';
+  if(tab==='art')path='/api/pixiv-author-works/'+state.id+'?'+new URLSearchParams({kind:state.filter,page:state.page});
+  else if(tab==='novel'){kind='novel';path='/api/pixiv-author-novels/'+state.id+'?page='+state.page}
+  else {kind=state.filter;path='/api/pixiv-author-bookmarks/'+state.id+'?'+new URLSearchParams({kind,page:state.page})}
+  let d=await api(path);if(request!==authorRequest||authorState!==state||state.tab!==tab)return;
+  root.replaceChildren();let grid=el('div','grid');root.append(grid);
+  if(!d.items.length)grid.append(el('div','empty','暂无公开作品'));
+  else for(let x of d.items)pixCard(x,grid,kind,false);
+  $('authorNext').hidden=!d.more;
+ }catch(e){if(request===authorRequest)root.replaceChildren(el('div','empty',e.message))}
+}
+document.querySelectorAll('[data-author-tab]').forEach(b=>b.onclick=()=>setAuthorTab(b.dataset.authorTab));
+$('authorFilter').onchange=()=>{if(authorState){authorState.filter=$('authorFilter').value;authorState.page=1;renderAuthor()}};
+$('authorNext').onclick=()=>{if(authorState){authorState.page++;renderAuthor();$('authorNav').scrollIntoView({block:'start'})}};
+$('authorBack').onclick=()=>{if(history.state?.fromApp)history.back();else{history.replaceState(null,'',location.pathname+location.search);view('search')}};
+window.addEventListener('popstate',e=>{
+ if(e.state?.pixivAuthor)openAuthorPage(e.state.pixivAuthor,e.state.tab||'home',true);
+ else if(!$('authorView').hidden)view(authorOrigin);
+});
+async function save(id){try{await api('/api/import/'+id,{method:'POST'});notice('已开始保存');watch(id)}catch(e){notice(e.message)}}
+async function saveJm(id){try{await api('/api/jm-import/'+id,{method:'POST'});notice('已开始保存 JM 作品');watch('jm'+id)}catch(e){notice(e.message)}}
+function previewJm(id){return loadPreview('JM'+id,async()=>{
+ const x=await api('/api/jm-preview/'+id);
+ if(!x.pages)throw Error('暂无预览图片');
+ return {...x,jmPreview:true};
+},()=>previewJm(id))}
+function watch(id){clearInterval(polling);$('task').hidden=false;polling=setInterval(async()=>{try{let j=(await api('/api/jobs')).jobs[id];if(!j)return;$('task').textContent='保存 '+id+' · '+j.done+'/'+j.total;if(j.status!=='saving'){clearInterval(polling);$('task').hidden=true;notice(j.status==='done'?'保存完成':j.error);if(j.status==='done')loadLibrary()}}catch(e){clearInterval(polling);$('task').hidden=true;notice(e.message)}},1000)}
+let readerWork=null, readerPage=0, paged=false;
+function renderReader(){
+ if(!readerWork)return;
+ let p=$('readerPages');p.replaceChildren();
+ let start=paged?readerPage:0, end=paged?readerPage+1:readerWork.pages;
+ for(let i=start;i<end;i++){let im=el('img');im.loading=i===start?'eager':'lazy';im.alt='第 '+(i+1)+' 页';im.src=readerWork.artUrls?pixMedia(readerWork.artUrls[i]):readerWork.jmPreview?'/api/jm-preview/'+readerWork.id+'/'+readerWork.chapter+'/'+i:'/api/image/'+readerWork.id+'/'+i;p.append(im)}
+ $('pageControls').hidden=!paged;$('readerMode').textContent=paged?'滚动阅读':'翻页阅读';
+ $('pageNumber').textContent=(readerPage+1)+' / '+readerWork.pages;
+ $('prevPage').disabled=readerPage===0;$('nextPage').disabled=readerPage>=readerWork.pages-1;
+ $('reader').scrollTop=0;
+}
+function read(x){
+ readerWork=x;readerPage=0;paged=false;$('readerTitle').textContent=x.title;
+ let sel=$('jmChapter');sel.replaceChildren();sel.hidden=!x.jmPreview||!x.chapters?.length;
+ if(x.jmPreview){x.chapter=0;for(let [i,c] of x.chapters.entries()){let o=el('option','',c.title);o.value=i;sel.append(o)}}
+ renderReader();if(!$('reader').open)$('reader').showModal()
+}
+$('jmChapter').onchange=async()=>{
+ if(!readerWork?.jmPreview)return;
+ let chapter=Number($('jmChapter').value);
+ try{let d=await api('/api/jm-preview/'+readerWork.id+'/chapter/'+chapter);readerWork.chapter=chapter;readerWork.pages=d.pages;readerPage=0;renderReader()}catch(e){$('jmChapter').value=readerWork.chapter;notice(e.message)}
+};
+$('readerMode').onclick=()=>{paged=!paged;renderReader()};
+$('prevPage').onclick=()=>{if(readerPage>0){readerPage--;renderReader()}};
+$('nextPage').onclick=()=>{if(readerWork&&readerPage<readerWork.pages-1){readerPage++;renderReader()}};
+$('reader').addEventListener('keydown',e=>{if(paged&&e.key==='ArrowLeft')$('prevPage').click();if(paged&&e.key==='ArrowRight')$('nextPage').click()});
+$('closeReader').onclick=()=>$('reader').close();$('reader').onclose=()=>{previewGeneration++;$('readerPages').replaceChildren();$('readerMode').disabled=false};
+function enter(){
+ $('login').hidden=true;$('app').hidden=false;
+ refreshFollowing();
+ let match=location.hash.match(/^#pixiv-user\/(\d+)\/(home|art|novel|bookmarks)$/);
+ if(match)openAuthorPage(match[1],match[2],true);else view('library');
+}
+$('loginForm').onsubmit=async e=>{e.preventDefault();try{csrf=(await api('/login',{method:'POST',body:JSON.stringify({password:$('password').value})})).csrf;$('password').value='';enter()}catch(e){$('loginError').textContent=e.message}};
+$('logout').onclick=async()=>{await api('/api/logout',{method:'POST'});location.reload()};
+$('libraryTab').onclick=()=>view('library');$('searchTab').onclick=$('goSearch').onclick=()=>view('search');$('localSearch').oninput=renderLibrary;
+$('followingTab').onclick=()=>view('following');
+let rankPage=1,rankGeneration=0;
+$('rankTab').onclick=()=>{rankPage=1;view('rank')};
+for(let id of ['rankSource','rankContent','rankRange'])$(id).onchange=()=>{rankPage=1;loadRank()};
+$('rankNext').onclick=()=>{rankPage++;loadRank();$('rankView').scrollIntoView({block:'start'})};
+async function loadRank(){
+ let generation=++rankGeneration,g=$('rankResults'),src=$('rankSource').value,kind=$('rankContent').value,period=$('rankRange').value;
+ $('rankContent').hidden=src==='jm';$('rankNext').hidden=true;g.replaceChildren(el('div','empty','正在加载排行榜…'));
+ try{
+  let d;
+  if(src==='jm'){
+   for(let i=0;i<120;i++){
+    if(generation!==rankGeneration)return;
+    d=await api('/api/jm-rank?'+new URLSearchParams({period,page:rankPage}));
+    if(!d.pending)break;
+    await new Promise(r=>setTimeout(r,1000));
+   }
+   if(d?.pending)throw Error('JM 排行加载超时');
+  }else{
+   d=await api('/api/pixiv-rank?'+new URLSearchParams({kind,period,page:rankPage}));await refreshFavorites();
+  }
+  if(generation!==rankGeneration)return;
+  g.replaceChildren();
+  for(let x of d.items||[])src==='jm'?jmCard(x,g):pixCard(x,g,kind==='novel'?'novel':'art');
+  if(!g.children.length)g.append(el('div','empty','暂无排行作品'));
+  $('rankNext').hidden=!d.more;
+ }catch(e){if(generation===rankGeneration)g.replaceChildren(el('div','empty',e.message))}
+}
+async function loadHistory(){
+ try{
+  let items=(await api('/api/search-history')).items,g=$('historyItems');g.replaceChildren();
+  if(!items.length){g.append(el('span','muted','暂无搜索历史'));return}
+  for(let h of items){
+   let row=el('div','history-row'),b=el('button','quiet',h.q),tag=el('span','muted',h.source==='jm'?'JMComic':'Pixiv');
+   b.onclick=()=>restoreHistory(h);
+   let del=el('button','quiet','删除');del.onclick=async()=>{try{await api('/api/search-history/'+h.id,{method:'DELETE'});loadHistory()}catch(e){notice(e.message)}};
+   row.append(b,tag,del);g.append(row);
+  }
+ }catch(e){notice(e.message)}
+}
+async function recordHistory(){
+ try{
+  await api('/api/search-history',{method:'POST',body:JSON.stringify({q:query,source,mode,tab:source==='pixiv'?pixTab:'art'})});
+  if($('historyPanel').open)loadHistory();
+ }catch(e){notice('搜索历史保存失败')}
+}
+function restoreHistory(h){
+ $('source').value=h.source;pixTab=h.tab;authorNovelId='';authorBookmarkId='';updateSearchMode();
+ $('mode').value=h.mode;updateSearchInput();$('query').value=h.q;
+ query=h.q;mode=h.mode;source=h.source;page=1;recordHistory();search();
+}
+$('historyPanel').ontoggle=()=>{if($('historyPanel').open)loadHistory()};
+$('clearHistory').onclick=async()=>{if(!confirm('清空全部搜索历史？'))return;try{await api('/api/search-history',{method:'DELETE'});loadHistory()}catch(e){notice(e.message)}};
+$('searchForm').onsubmit=e=>{e.preventDefault();authorNovelId='';authorBookmarkId='';query=$('query').value.trim();mode=$('mode').value;source=$('source').value;jmOrder=$('jmOrder').value;page=1;if(query){recordHistory();search()}};
+$('next').onclick=()=>{page++;search()};
+fetch('/session').then(r=>r.json()).then(d=>{csrf=d.csrf;if(d.logged)enter();else $('login').hidden=false}).catch(()=>{$('login').hidden=false});
+
+$('settingsTab').onclick=async()=>{view('settings');try{let d=await api('/api/pixiv-session');$('pixivStatus').textContent=d.configured?'已保存会话，是否有效由 Pixiv 验证':'尚未连接 Pixiv 账号'}catch(e){notice(e.message)}};
+$('pixivForm').onsubmit=async e=>{e.preventDefault();try{await api('/api/pixiv-session',{method:'POST',body:JSON.stringify({cookie:$('pixivCookie').value})});$('pixivCookie').value='';$('pixivStatus').textContent='会话已加密保存，尚未验证有效性';notice('已保存')}catch(e){notice(e.message)}};
+$('removeSession').onclick=async()=>{try{await api('/api/pixiv-session',{method:'DELETE'});$('pixivStatus').textContent='尚未连接 Pixiv 账号';notice('会话已移除')}catch(e){notice(e.message)}};
+
+// Keep each cover at its natural aspect ratio in the gallery.
+if ('ResizeObserver' in window && 'MutationObserver' in window) {
+  document.documentElement.classList.add('masonry');
+  const observed = new Set();
+  const sizeCard = card => {
+    if (!card.isConnected) return;
+    const height = card.getBoundingClientRect().height;
+    if (!height) return;
+    const span = 'span ' + Math.ceil((height + 18) / 4);
+    if (card.style.gridRowEnd !== span) card.style.gridRowEnd = span;
+  };
+  const sizes = new ResizeObserver(entries => entries.forEach(e => sizeCard(e.target)));
+  let scheduled = false;
+  const scanCards = () => {
+    scheduled = false;
+    for (const card of observed) {
+      if (!card.isConnected) { sizes.unobserve(card); observed.delete(card); }
+    }
+    document.querySelectorAll('.grid > .card').forEach(card => {
+      if (!observed.has(card)) { observed.add(card); sizes.observe(card); }
+      sizeCard(card);
+    });
+  };
+  const mutations = new MutationObserver(() => {
+    if (!scheduled) { scheduled = true; requestAnimationFrame(scanCards); }
+  });
+  mutations.observe(document.body, {childList: true, subtree: true});
+  requestAnimationFrame(scanCards);
+}

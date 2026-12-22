@@ -1,0 +1,59 @@
+/* Desktop navigation only. Existing compact state and routes remain authoritative. */
+@media (min-width:901px){
+ #app .rman-header.rail-ready{
+  --rail-ease:cubic-bezier(.22,1,.36,1);
+  --rail-spring:cubic-bezier(.34,1.42,.64,1);
+  overflow-x:hidden;
+ }
+ #app .rail-ready .sidebar-nav{position:relative;isolation:isolate}
+ #app .rail-ready .sidebar-nav::before{
+  content:"";position:absolute;pointer-events:none;inset:0 0 auto;
+  height:var(--slider-h,44px);border-radius:12px;opacity:0;
+  background:var(--accent);box-shadow:0 4px 18px #edce941a;
+  transform:translateY(var(--slider-y,0px));
+ }
+ #app .rail-ready .sidebar-nav[data-current]::before{opacity:1}
+ #app .rail-ready .sidebar-nav[data-animate]::before{
+  transition:transform 420ms var(--rail-ease),height 320ms var(--rail-ease),opacity 180ms var(--rail-ease)
+ }
+ #app .rail-ready .sidebar-nav button,#app .rail-ready .header-tools>summary{
+  position:relative;overflow:hidden;border-radius:12px;cursor:pointer;
+  transition:background-color 240ms var(--rail-ease),color 240ms var(--rail-ease),scale 160ms var(--rail-ease);
+ }
+ #app .rail-ready .sidebar-nav[data-current] button.active,
+ #app .rail-ready .sidebar-nav[data-current] button.active:hover{
+  background:transparent;color:#221e17;box-shadow:none
+ }
+ #app .rail-ready .sidebar-nav button .icon,#app .rail-ready .header-tools>summary .icon{
+  color:inherit;transition:transform 420ms var(--rail-spring),color 220ms var(--rail-ease)
+ }
+ #app .rail-ready .sidebar-nav button.active .icon{color:inherit}
+ #app .rail-ready .sidebar-nav button:active,#app .rail-ready .header-tools>summary:active,#app .rail-ready #foldNav:active{scale:.96}
+ #app .rail-ready .sidebar-nav button:focus-visible,#app .rail-ready .header-tools>summary:focus-visible,#app .rail-ready #foldNav:focus-visible{
+  outline:2px solid var(--accent);outline-offset:1px
+ }
+ #app .rail-ready #foldNav{
+  overflow:hidden;background:#ffffff09;border-radius:12px;gap:0;
+  transition:width 420ms var(--rail-ease),background-color 260ms,color 260ms,scale 160ms var(--rail-ease)
+ }
+ #app .rail-ready #foldNav .rail-symbol{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none;transition:transform 420ms var(--rail-spring)}
+ #app .rail-ready #foldNav[aria-expanded=true] .rail-symbol{transform:rotate(45deg)}
+ #app .rail-ready #foldNav .rail-label{
+  display:block;font-size:12px;line-height:18px;white-space:nowrap;overflow:hidden;
+  width:0;opacity:0;transform:translateX(5px);
+  transition:width 420ms var(--rail-ease),opacity 240ms,transform 420ms var(--rail-ease)
+ }
+ #app .rail-ready #foldNav:is(:hover,:focus-visible){color:var(--accent);background:var(--accent-soft)}
+ body:not(.compact) #app .rail-ready #foldNav:is(:hover,:focus-visible){width:64px}
+ body:not(.compact) #app .rail-ready #foldNav:is(:hover,:focus-visible) .rail-label{width:30px;opacity:1;transform:none}
+ #app .rail-ready .header-tools[open]>summary .icon{transform:rotate(30deg)}
+ #app .rail-ready .header-tools[open]>.sidebar-bottom{animation:rail-tools-in 300ms var(--rail-ease) both}
+ #app .rail-ready .rail-pulse{pointer-events:none;position:absolute;border-radius:50%;background:currentColor;animation:rail-pulse 560ms var(--rail-ease) forwards}
+ @keyframes rail-tools-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+ @keyframes rail-pulse{from{opacity:.22;transform:scale(0)}to{opacity:0;transform:scale(3)}}
+}
+@media (min-width:901px) and (hover:hover){
+ #app .rail-ready .sidebar-nav button:not(.active):hover,#app .rail-ready .header-tools>summary:hover{color:#f6f0e6;background:#ffffff0d}
+ body:not(.compact) #app .rail-ready .sidebar-nav button:hover .icon{transform:translateX(2px) scale(1.05)}
+ body.compact #app .rail-ready .sidebar-nav button:hover .icon{transform:scale(1.12)}
+}

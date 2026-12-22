@@ -1,0 +1,47 @@
+/* Keep each original select as the form control and keyboard entry point. */
+html.rm-pickers #app select:not([multiple]):not([size]):not(.chip-select),
+html.rm-pickers dialog select:not([multiple]):not([size]):not(.chip-select){
+ appearance:none!important;-webkit-appearance:none!important;
+ padding-right:30px!important;cursor:pointer;
+ background-image:linear-gradient(45deg,transparent 48%,currentColor 50% 65%,transparent 68%),linear-gradient(135deg,transparent 48%,currentColor 50% 65%,transparent 68%)!important;
+ background-size:6px 7px,6px 7px!important;
+ background-position:right 16px center,right 11px center!important;
+ background-repeat:no-repeat!important;
+ transition:box-shadow 240ms,border-color 240ms,background-position 300ms cubic-bezier(.22,1,.36,1)
+}
+html.rm-pickers :is(#app,dialog) select[data-rm-open]:not([multiple]):not([size]):not(.chip-select){
+ border-color:#edce94!important;box-shadow:0 0 0 3px #edce941c;
+ background-position:right 11px center,right 16px center!important
+}
+html.rm-pickers select:disabled{cursor:not-allowed!important}
+.rm-listbox{
+ position:fixed;inset:auto;z-index:2147483646;margin:0;padding:5px;box-sizing:border-box;
+ background:#201f1d;color:#eeeae4;border:1px solid #45413b;border-radius:13px;
+ box-shadow:0 18px 46px #0008,0 3px 10px #0005;outline:none;
+ font:14px/1.4 system-ui,sans-serif;text-align:left;overflow:auto;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:#605950 transparent;user-select:none;isolation:isolate;
+ max-width:calc(100vw - 16px);width:max-content;max-height:min(380px,55dvh)
+}
+.rm-listbox .rm-choice{
+ display:flex;gap:12px;align-items:center;justify-content:space-between;cursor:pointer;
+ min-height:38px;padding:8px 12px;border-radius:8px;overflow-wrap:anywhere;
+ transition:background-color 160ms,color 160ms,scale 160ms
+}
+.rm-choice::after{content:'';width:10px;flex:none}
+.rm-choice[aria-selected=true]{background:#edce941b;color:#edce94;font-weight:600}
+.rm-choice[aria-selected=true]::after{content:'✓';font-size:13px}
+.rm-choice[data-hot]{background:#ffffff12}
+.rm-choice[data-hot][aria-selected=true]{background:#edce9429}
+.rm-choice[aria-disabled=true]{opacity:.4;cursor:not-allowed}
+.rm-choice:not([aria-disabled=true]):active{scale:.97}
+.rm-optgroup{color:#aba69f;font-size:12px;padding:8px 12px 4px}
+@media(pointer:coarse){.rm-listbox .rm-choice{min-height:44px}}
+html.rm-pickers #app #searchView #globalSearchForm :is(#globalSearchScope,#gsModeSel),
+html.rm-pickers #app #gsFilterBar #gsSortSel{
+ padding-right:32px!important;min-width:108px;max-width:100%;text-overflow:ellipsis
+}
+html.rm-pickers #app #gsFilterBar #gsSortSel{min-width:128px}
+@media(max-width:420px){
+ html.rm-pickers #app #gsFilterBar .gs-controls{gap:8px}
+ html.rm-pickers #app #gsFilterBar #gsSortSel{min-width:116px;padding-left:8px!important}
+}

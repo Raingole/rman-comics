@@ -1,0 +1,60 @@
+.rman-reading-dialog {
+ inline-size:min(100% - 32px, 420px);
+ max-block-size:calc(100% - 32px);
+ padding:16px;
+ box-sizing:border-box;
+ border:1px solid var(--line, #525252);
+ border-radius:16px;
+ color:var(--text, CanvasText);
+ background:var(--surface, Canvas);
+ overflow:auto;
+}
+.rman-reading-dialog h2,.rman-offline h1,.rman-offline h2 {
+ margin:0 0 16px;
+ font-size:1.25rem;
+ line-height:1.75rem;
+ font-weight:600;
+ text-wrap:balance;
+}
+.rman-reading-dialog p,.rman-offline p {
+ font-size:.875rem;
+ line-height:1.25rem;
+ text-wrap:pretty;
+}
+.rman-reading-dialog form {margin-block:8px;}
+.rman-reading-dialog form label {display:block;margin-block-end:8px;}
+.rman-reading-dialog input:not([type="checkbox"]) {display:block;margin-block-start:8px;max-inline-size:100%;}
+.rman-reading-dialog > button,.rman-reading-dialog > a {margin:4px;}
+.rman-reading-dialog [hidden],.rman-offline [hidden] {display:none!important;}
+.rman-reading-dialog::backdrop {background:#0009;}
+.rman-reading-code {display:block;font-size:1.25rem;line-height:1.75rem;font-variant-numeric:tabular-nums;letter-spacing:.12em;}
+.rman-reading-link {display:inline-block;padding:8px 12px;text-align:center;color:inherit;}
+.rman-reading-dialog :focus-visible,.rman-offline :focus-visible,.rman-reading-link:focus-visible {
+ outline:2px solid currentColor;
+ outline-offset:2px;
+}
+.rman-offline {
+ color-scheme:light dark;
+ color:CanvasText;
+ background:Canvas;
+ margin:0;
+ font-family:system-ui,sans-serif;
+}
+.rman-offline main {max-inline-size:720px;margin-inline:auto;padding:16px;overflow-wrap:anywhere;}
+.rman-offline h1,.rman-offline h2 {margin-block-start:16px;}
+.rman-offline button {
+ padding:8px 12px;border:1px solid ButtonText;border-radius:8px;
+ background:ButtonFace;color:ButtonText;font:inherit;cursor:pointer;
+}
+.rman-offline button:hover {background:Canvas;}
+.rman-offline button:active {transform:translateY(1px);}
+.rman-reading-row {display:flex;gap:8px;align-items:center;justify-content:space-between;margin-block:8px;}
+.rman-reading-row button:first-child {text-align:start;}
+.rman-reading-row button:last-child {flex:none;}
+.rman-offline img {display:block;inline-size:100%;block-size:auto;margin-block:8px;}
+@media (prefers-reduced-motion:reduce) {.rman-offline button:active {transform:none;}}
+.rman-reading-entry {display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-inline-start:auto;}
+@media (max-width:600px) {
+ #libraryView .heading:has(.rman-reading-entry) {flex-wrap:wrap;}
+ .rman-reading-entry {order:3;flex-basis:100%;margin-inline-start:0;}
+}

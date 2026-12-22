@@ -1,0 +1,35 @@
+.rce{box-sizing:border-box;width:min(calc(100% - 24px), 640px);max-height:calc(100% - 24px);padding:16px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:auto}
+.rce::backdrop{background:rgb(0 0 0 / .58)}
+.rce h2,.rce h3,.rce p{margin:0;overflow-wrap:anywhere}
+.rce h2,.rce h3{text-wrap:balance}
+.rce p{text-wrap:pretty}
+.rce-head,.rce-nav,.rce-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rce-head{justify-content:space-between}
+.rce-heading-6{font-family:inherit;font-size:1.25rem;line-height:1.75rem;font-weight:600}
+.rce-body-2,.rce-title-3{font-size:1rem;line-height:1.5rem;font-weight:500}
+.rce-caption-2,.rce a,.rce-note{font-size:.875rem;line-height:1.25rem;font-weight:400}
+.rce-caption-2{color:var(--muted)}
+.rce-button-sm{font-size:.875rem;line-height:1.25rem;font-weight:600}
+.rce button{padding:8px 12px;border-radius:8px}
+.rce button:active:not(:disabled){transform:scale(.98)}
+.rce nav{margin:12px 0}
+.rce nav button[aria-current]{border-color:var(--accent);color:var(--text)}
+.rce textarea:focus-visible,.rce a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rce-panel,.rce-list,.rce-form,.rce-local{display:grid;gap:12px}
+.rce-card,.rce-empty,.rce-form,.rce-local{padding:12px;border:1px solid var(--line);border-radius:8px;min-width:0}
+.rce-card{display:grid;gap:8px}
+.rce-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rce-wide{grid-column:1/-1}
+.rce-fields label:not(.rce-check),.rce-file{display:grid;gap:4px}
+.rce input:not([type=checkbox]),.rce textarea{width:100%;padding:8px 12px;border-radius:4px}
+.rce textarea{min-height:64px;resize:vertical}
+.rce fieldset{border:1px solid var(--line);padding:8px;min-width:0;border-radius:4px}
+.rce-check{display:flex;gap:8px;align-items:flex-start;font-size:.875rem;line-height:1.25rem}
+.rce-status:empty{display:none}
+.rce-error{color:#ffc7bd}
+.rce a{color:var(--accent);overflow-wrap:anywhere}
+.rce-note{white-space:pre-wrap}
+.rce audio{width:100%}
+@media(max-width:480px){.rce-fields{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.rce button:active:not(:disabled){transform:none}}
+

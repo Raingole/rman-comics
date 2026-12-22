@@ -1,0 +1,44 @@
+@media (prefers-reduced-motion:no-preference){
+ /* Native close() and Escape still release focus and fire close immediately. */
+ dialog[open]:modal{animation:none!important}
+ @supports (transition-behavior:allow-discrete) and (overlay:auto){
+  dialog:not([open]){
+   opacity:0;pointer-events:none;
+   transform:var(--rm-return,translateY(12px) scale(.965));
+   transition:transform 310ms cubic-bezier(.4,0,.2,1),opacity 220ms 65ms,
+     overlay 310ms allow-discrete,display 310ms allow-discrete;
+  }
+  dialog:not([open])::backdrop{
+   opacity:0;pointer-events:none;
+   transition:opacity 240ms,overlay 260ms allow-discrete,display 260ms allow-discrete;
+  }
+ }
+ dialog[open]:modal::backdrop{
+  animation:rm-shade 300ms cubic-bezier(.22,1,.36,1) both;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)
+ }
+ #reader[open]::backdrop,#novelReader[open]::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+ @keyframes rm-shade{from{opacity:0}to{opacity:1}}
+ #wcDialog .wc-tabs[data-rail]::after{
+  content:'';display:block;position:absolute;pointer-events:none;
+  bottom:0;left:0;height:2px;border-radius:2px;background:var(--accent);
+  width:var(--rm-w);transform:translateX(var(--rm-x));
+  transition:width 420ms cubic-bezier(.22,1,.36,1),transform 420ms cubic-bezier(.22,1,.36,1)
+ }
+ #wcDialog .wc-tabs[data-rail] button[aria-selected=true]{border-bottom-color:transparent}
+ #wcDialog .wc-tab,#wcDialog .wc-chapters button,#wcDialog .wc-actions button,#wcDialog .wc-rel-modes button{
+  transition:color 240ms,background-color 240ms,border-color 240ms,scale 160ms cubic-bezier(.22,1,.36,1)
+ }
+ #wcDialog button:active{scale:.96}
+ #wcDialog:not([open]) :is(.wc-head-info,.wc-body,.wc-tabs,.wc-close){
+  opacity:0;transition:opacity 120ms
+ }
+ #mainContent>section[id$="View"]:not([hidden]){
+  animation:rm-page 420ms cubic-bezier(.22,1,.36,1) backwards
+ }
+ @keyframes rm-page{from{opacity:.12;translate:0 12px}to{opacity:1;translate:0 0}}
+ #reader[open] #readerPages>.preview-status{animation:rm-page 300ms cubic-bezier(.22,1,.36,1) backwards}
+}
+@media(prefers-reduced-motion:no-preference){
+ #wcDialog:not([open]) #wcCover{transform:var(--rm-cover-return,none);transition:transform 310ms cubic-bezier(.4,0,.2,1)}
+}

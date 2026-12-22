@@ -1,0 +1,9 @@
+#historyView{max-width:1040px;margin:0 auto;padding:14px 0 48px}
+.rh-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.rh-item{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
+.rh-cover{width:54px;height:74px;border-radius:6px;object-fit:cover;background:#16181e;flex-shrink:0}
+.rh-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.rh-title{font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rh-meta{font-size:12px;color:var(--muted,#9aa0a6)}
+.rh-acts{display:flex;gap:6px;flex-shrink:0}
+.rh-acts button{padding:5px 10px;font-size:12px}

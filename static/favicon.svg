@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="rd-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="rd-orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="rd-star" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF066"/>
+      <stop offset="100%" stop-color="#FFB800"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="#0F172A"/>
+  <!-- Illustration card (Pixiv blue) -->
+  <rect x="22" y="24" width="58" height="68" rx="13" transform="rotate(-11 51 58)" fill="url(#rd-blue)"/>
+  <!-- Comic card (JM orange) -->
+  <rect x="48" y="34" width="58" height="68" rx="13" transform="rotate(9 77 68)" fill="url(#rd-orange)" stroke="#0F172A" stroke-width="5"/>
+  <!-- Crisp geometric R -->
+  <path d="M44 38 L70 38 C82 38 89 45 89 55 C89 63 84 69 76 71 L90 92 L74 92 L62 73 L57 73 L57 92 L44 92 Z M57 49 L57 62 L68 62 C73 62 76 59.5 76 55.5 C76 51.5 73 49 68 49 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Top-right 5-point star -->
+  <polygon points="99,14 102.2,22.6 111.4,23 104.2,28.7 106.6,37.5 99,32.5 91.4,37.5 93.8,28.7 86.6,23 95.8,22.6" transform="rotate(8 99 27)" fill="url(#rd-star)" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+</svg>

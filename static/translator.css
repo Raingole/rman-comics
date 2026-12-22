@@ -1,0 +1,6 @@
+.tr-page-wrap{position:relative;max-width:100%;line-height:0}
+.tr-layer{position:absolute;pointer-events:none;z-index:1}
+#reader .tr-layer .tr-box{position:absolute;pointer-events:none}
+.tr-box canvas,.tr-box span{position:absolute;top:0;left:0;width:100%;height:100%}
+.tr-box span{z-index:1;display:grid;place-content:center;line-height:1.15;font-weight:700;word-break:break-all;white-space:normal;letter-spacing:0;text-align:center;paint-order:stroke fill;-webkit-text-stroke:.19em var(--edge);text-shadow:0 0 2px var(--edge)}
+#aiTranslateBtn[aria-pressed=true]{color:var(--accent)}

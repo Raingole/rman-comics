@@ -1,0 +1,24 @@
+#rmanNotifications { width: min(56rem, 94vw); max-height: 90dvh; padding: 1.5rem; overflow: auto; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 1rem; }
+#rmanNotifications::backdrop { background: rgba(0, 0, 0, .68); }
+.rn-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
+.rn-header h2 { margin: 0; font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; text-wrap: balance; }
+#rmanNotificationsOpen .icon { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+ .rn-tools a:focus-visible, .rn-tools textarea:focus-visible {outline: 2px solid var(--accent); outline-offset: 2px;}
+.rn-content { display: grid; gap: 1rem; padding-block: 1rem; max-width: 56rem; }
+.rn-card { display: grid; gap: .75rem; margin: 0; padding: 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: .75rem; }
+.rn-card h3 { margin: 0; font-size: 1.125rem; line-height: 1.75rem; text-wrap: balance; }
+.rn-tools p { margin: 0; line-height: 1.5rem; text-wrap: pretty; }
+.rn-tools .rn-status { margin-block-start: .5rem; }
+.rn-form, .rn-field, .rn-list, .rn-item, .rn-preview { display: grid; gap: .5rem; min-width: 0; }
+.rn-form { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.rn-form label:has(textarea), .rn-form button { grid-column: 1 / -1; }
+.rn-tools button:not(.rn-status button) { justify-self: start; max-width: 100%; }
+.rn-field textarea { resize: vertical; }
+.rn-item { justify-items: start; border-block-start: 1px solid var(--line); padding-block-start: .75rem; }
+.rn-item time { font-variant-numeric: tabular-nums; }
+.rn-item a { color: var(--accent); max-width: 100%; overflow-wrap: anywhere; }
+.rn-tools .rn-copy, .rn-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.rn-preview { width: 100%; }
+.rn-preview:empty { display: none; }
+.rn-preview pre { margin: 0; padding: .75rem; border-radius: .5rem; border: 1px solid var(--line); background: var(--bg); }
+@media (max-width: 40rem) { .rn-form { grid-template-columns: minmax(0,1fr); } }

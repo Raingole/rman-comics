@@ -1,0 +1,78 @@
+/* Shared track survives replacement of the source buttons. */
+#homeSources,#gsFilterBar .gs-pills{
+ --seg-ease:cubic-bezier(.22,1,.36,1);
+ position:relative;isolation:isolate;display:flex;align-items:stretch;flex-wrap:wrap;gap:0;
+ width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+ padding:4px;border:1px solid #363532;border-radius:12px;background:#1c1c1b;
+}
+#homeSources:empty,#gsFilterBar .gs-pills:empty,#gsFilterBar[hidden]{display:none!important}
+#gsFilterBar:not([hidden]){padding:12px;gap:12px!important}
+#gsFilterBar .gs-pills{flex:1 1 100%}
+#homeSources .home-source,#gsFilterBar .gs-pill{
+ position:relative;z-index:1;flex:1 0 var(--seg-basis,auto);min-width:0;max-width:100%;margin:0;
+ padding:9px 12px;min-height:42px;line-height:1.4;font-size:14px;font-weight:550;
+ border-radius:7px;border:0;background:transparent;box-shadow:none;
+ color:#c6c3bd;white-space:normal;overflow-wrap:anywhere;
+ transition:color 220ms,background-color 200ms,scale 160ms var(--seg-ease)
+}
+#gsFilterBar .gs-pill{font-size:13px;min-height:38px;padding:8px 10px}
+#homeSources::before,#gsFilterBar .gs-pills::before{
+ content:'';position:absolute;pointer-events:none;top:0;left:0;z-index:0;
+ border-radius:7px;background:var(--accent,#edce94);box-shadow:0 2px 8px #0003;
+ transform:translate3d(var(--sx,4px),var(--sy,4px),0);
+ width:var(--sw,0px);height:var(--sh,0px);opacity:0;
+}
+#homeSources[data-slide]::before,#gsFilterBar .gs-pills[data-slide]::before{
+ opacity:1;transition:transform 420ms var(--seg-ease),width 420ms var(--seg-ease),height 320ms var(--seg-ease)
+}
+#homeSources button[aria-pressed=true],#gsFilterBar .gs-pill[aria-pressed=true]{background:var(--accent);color:#201b13}
+#homeSources[data-slide] button[aria-pressed=true],#gsFilterBar [data-slide] .gs-pill[aria-pressed=true]{background:transparent}
+@media(hover:hover){
+ #homeSources button[aria-pressed=false]:hover,#gsFilterBar .gs-pill[aria-pressed=false]:hover{background:#ffffff0c;color:#fff}
+}
+#homeSources button:active,#gsFilterBar .gs-pill:active{scale:.96}
+#gsFilterBar .gs-controls{gap:16px;max-width:100%;font-size:13px}
+#gsFilterBar label{gap:9px;min-height:36px;transition:color .25s}
+#gsFilterBar label:has(:checked){color:var(--accent)}
+#gsFilterBar #gsMultiOnly{
+ appearance:none;flex:none;position:relative;cursor:pointer;width:36px;height:21px;
+ margin:0;padding:0;border:0;border-radius:20px;background:#484844;
+ transition:background 280ms
+}
+#gsMultiOnly::after{content:'';position:absolute;inset:3px auto auto 3px;width:15px;height:15px;border-radius:50%;background:white;transition:transform 380ms cubic-bezier(.34,1.5,.64,1),background 240ms}
+#gsFilterBar #gsMultiOnly:checked{background:var(--accent)}
+#gsMultiOnly:checked::after{transform:translateX(15px);background:#211d16}
+#gsFilterBar #gsSortSel{height:36px!important;cursor:pointer;transition:box-shadow 250ms,border-color 250ms;background-color:#1e1e1d}
+#gsFilterBar #gsSortSel:focus{border-color:var(--accent);box-shadow:0 0 0 3px #edce941a}
+#gsFilterBar :focus-visible,#homeSources :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@supports (appearance:base-select){
+ #gsSortSel,#gsSortSel::picker(select){appearance:base-select}
+ #gsFilterBar #gsSortSel{align-items:center;gap:14px}
+ #gsSortSel::picker-icon{transition:transform .32s cubic-bezier(.22,1,.36,1)}
+ #gsSortSel:open::picker-icon{transform:rotate(180deg)}
+ #gsSortSel::picker(select){background:#222220;color:#eae7e1;border:1px solid #403e39;padding:5px;border-radius:11px;box-shadow:0 12px 32px #0007;margin-block:6px;transform-origin:top}
+ #gsSortSel:open::picker(select){animation:filter-pop .28s cubic-bezier(.22,1,.36,1) both}
+ #gsSortSel option{border-radius:7px;padding:10px;font-size:13px}
+ #gsSortSel option:checked{color:var(--accent);background:var(--accent-soft)}
+ #gsSortSel option:hover{background:#ffffff10}
+}
+@keyframes filter-pop{from{opacity:0;transform:translateY(-5px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ #gsFilterBar:not([hidden]){animation:filter-pop 320ms cubic-bezier(.22,1,.36,1)}
+ #gsFilterBar:not([hidden])~#results>.card,#searchView:has(#gsFilterBar:not([hidden])) #results>:is(.card,.empty){
+  animation:seg-result 350ms cubic-bezier(.22,1,.36,1) backwards
+ }
+ #searchView #results>.card:nth-child(2){animation-delay:32ms}
+ #searchView #results>.card:nth-child(3){animation-delay:64ms}
+ #searchView #results>.card:nth-child(n+4){animation-delay:96ms}
+}
+@keyframes seg-result{from{opacity:0;translate:0 10px}to{opacity:1;translate:none}}
+@media(max-width:620px){
+ #homeSources .home-source,#gsFilterBar .gs-pill{font-size:12px;padding:8px 7px;min-height:40px}
+ #gsFilterBar:not([hidden]){padding:8px}
+ #gsFilterBar .gs-controls{gap:10px;font-size:12px}
+ #gsFilterBar #gsSortSel{font-size:12px;padding-inline:7px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #gsSortSel::picker(select){animation:none!important}
+}

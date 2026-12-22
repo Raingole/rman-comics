@@ -1,0 +1,64 @@
+/* 1. Show 联合搜索 in nav with exact same shape as other nav buttons */
+#searchTab{display:flex!important}
+.rman-search-row{display:none!important}
+
+/* 2. Clean standalone 联合搜索 page (#searchView) */
+#searchView{max-width:1200px;margin:0 auto;padding:36px 0 48px}
+#searchView > .heading{justify-content:center;text-align:center;margin-bottom:20px}
+#searchView > .heading h1{font-size:24px;font-weight:700;letter-spacing:.02em;margin:0}
+#searchView #searchForm,#searchView #searchHint,#searchView #pixivNav,#searchView #pixivFilters,#searchView #globalSearchResults{display:none!important}
+
+#searchView #globalSearchForm{
+ max-width:860px;
+ margin:0 auto 14px!important;
+ padding:12px 14px;
+ border-radius:16px;
+ background:rgba(255,255,255,.04);
+ border:1px solid rgba(255,255,255,.1);
+ display:flex!important;
+ gap:10px;
+ align-items:center;
+ flex-wrap:wrap;
+}
+#searchView #globalSearchScope{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.32);color:var(--text,#fff);font-size:13.5px}
+#searchView #globalQuery{
+ flex:1;min-width:220px;padding:10px 14px;font-size:15px;border-radius:10px;
+ border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.32);color:var(--text,#fff);
+}
+#searchView #globalQuery:focus{outline:none;border-color:#60a5fa}
+#searchView #globalSearchForm button{padding:10px 16px;border-radius:10px;white-space:nowrap}
+
+#searchView #historyPanel{
+ max-width:860px;margin:0 auto 14px;border-radius:12px;
+ background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);padding:8px 14px;
+}
+
+/* User Filter & Sort Bar */
+.gs-filter-bar{
+ max-width:1200px;margin:12px auto 16px;padding:10px 14px;border-radius:12px;
+ background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);
+ display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.gs-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.gs-pill{padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--muted,#9aa0a6);font-size:12px;cursor:pointer}
+.gs-pill[aria-pressed="true"]{background:rgba(96,165,250,.22);color:#dbeafe;border-color:rgba(96,165,250,.45);font-weight:600}
+.gs-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted,#9aa0a6)}
+.gs-controls select{padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:var(--text,#fff);font-size:12.5px}
+.gs-controls label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+
+/* Clean non-overlapping uniform grid */
+#searchView #results{
+ display:grid!important;
+ grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;
+ grid-auto-rows:auto!important;
+ align-items:start!important;
+ gap:18px 16px!important;
+ margin-top:14px;
+}
+#searchView #results .card{grid-row-end:auto!important;height:auto!important}
+#searchView #results .cover{width:100%;aspect-ratio:3/4;object-fit:cover;cursor:pointer}
+.gs-badges{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0}
+.gs-badge{padding:2px 7px;border-radius:999px;font-size:11px;background:rgba(255,255,255,.08);color:#cbd5e1}
+.gs-badge.score{background:rgba(34,197,94,.2);color:#86efac;font-weight:600}
+.gs-acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.gs-acts button{padding:4px 9px;font-size:12px}

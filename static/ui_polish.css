@@ -1,0 +1,243 @@
+/* === Global Button Alignment & Content Layout Polish === */
+
+/* Horizontal navigation only. Desktop rail is styled in ink.css. */
+@media(max-width:900px){
+.rman-header .rman-nav-row{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  min-height:52px;
+}
+.rman-header .brand{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  flex-shrink:0!important;
+  margin-right:8px!important;
+  cursor:pointer;
+}
+.rman-header .sidebar-nav{
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  flex:1 1 auto;
+  min-width:0;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.rman-header .sidebar-nav::-webkit-scrollbar{display:none}
+.rman-header .sidebar-nav button,
+.rman-header .header-tools > summary{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  height:36px!important;
+  padding:0 12px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  flex-shrink:0!important;
+  border-radius:9px!important;
+  box-sizing:border-box!important;
+}
+.rman-header .header-tools{flex-shrink:0}
+
+}
+
+/* 2. Search Form & Filter Bars: pixel-aligned controls */
+#searchView #globalSearchForm{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  flex-wrap:wrap!important;
+}
+#searchView #globalSearchForm select,
+#searchView #globalSearchForm input,
+#searchView #globalSearchForm button{
+  height:40px!important;
+  padding:0 14px!important;
+  line-height:1!important;
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:10px!important;
+}
+#searchView #globalSearchForm input{display:block!important}
+
+.subnav,
+.rank-filter-bar,
+.gs-filter-bar{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  flex-wrap:wrap!important;
+}
+.subnav button,
+.subnav select,
+.rank-filter-bar select,
+.gs-controls select{
+  height:32px!important;
+  padding:0 11px!important;
+  line-height:1!important;
+  box-sizing:border-box!important;
+  border-radius:8px!important;
+}
+
+/* 3. Uniform Non-Overlapping Card Grids across Home / Search / Favorites / Rank / Library */
+#searchView #results,
+.home-rail,
+.grid,
+#workFavoritesGrid,
+#rankGrid{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fill,minmax(185px,1fr))!important;
+  grid-auto-rows:auto!important;
+  align-items:stretch!important;
+  gap:20px 16px!important;
+}
+
+/* 4. Card Internal Structure: equal-height cards, aligned text & bottom-pinned buttons */
+.card,
+.home-card{
+  display:flex!important;
+  flex-direction:column!important;
+  height:100%!important;
+  grid-row-end:auto!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+.card > img,
+.card .cover,
+.home-card > img,
+.home-card .home-cover,
+.home-card .cover{
+  width:100%!important;
+  aspect-ratio:3/4!important;
+  height:auto!important;
+  object-fit:cover!important;
+  border-radius:10px!important;
+  display:block!important;
+  flex-shrink:0!important;
+}
+.card-body,
+.home-card-body{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:wrap!important;
+  align-content:flex-start!important;
+  align-items:center!important;
+  gap:6px!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  padding:10px 2px 2px!important;
+}
+.card-body > :not(button),
+.home-card-body > :not(button){
+  flex:0 0 100%!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.card-body > button,
+.home-card-body > button{
+  flex:1 1 calc(50% - 4px)!important;
+  min-width:0!important;
+  height:28px!important;
+  padding:0 8px!important;
+  font-size:12px!important;
+  line-height:1!important;
+  border-radius:7px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  margin:0!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+}
+.card-body .title,
+.home-card .title{
+  display:-webkit-box!important;
+  -webkit-line-clamp:2!important;
+  -webkit-box-orient:vertical!important;
+  overflow:hidden!important;
+  line-height:1.38!important;
+  min-height:1.38em!important;
+  font-size:14px!important;
+  font-weight:600!important;
+  margin:0!important;
+  word-break:break-word!important;
+}
+.card-body .author,
+.card-body .meta,
+.home-card .author,
+.home-card .meta{
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  font-size:12.5px!important;
+  line-height:1.4!important;
+  margin:0!important;
+}
+
+/* 5. Action Buttons inside Cards: uniform height, crisp spacing, baseline-aligned */
+.gs-actions{
+  display:grid!important;
+  grid-template-columns:1fr auto!important;
+  gap:6px!important;
+  margin-top:auto!important;
+  padding-top:4px!important;
+}
+.gs-actions button{
+  height:30px!important;
+  padding:0 10px!important;
+  font-size:12.5px!important;
+  line-height:1!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:8px!important;
+  white-space:nowrap!important;
+  margin:0!important;
+}
+.ai-fav-row{
+  display:flex!important;
+  align-items:center!important;
+  gap:5px!important;
+  flex-wrap:wrap!important;
+  margin-top:4px!important;
+}
+.card-body > .ai-fav-row:first-of-type:not(.gs-actions + .ai-fav-row){
+  margin-top:auto!important;
+  padding-top:4px!important;
+}
+.ai-fav-row button,
+.ai-sum-btn,
+.ai-render-btn,
+.home-favorite{
+  height:26px!important;
+  padding:0 8px!important;
+  font-size:11.5px!important;
+  line-height:1!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:7px!important;
+  white-space:nowrap!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+
+/* 6. Section Headings: clean left/right alignment */
+.heading,
+.home-section-head{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  flex-wrap:wrap!important;
+}
+
+.rec-actions button,.rec-card button{white-space:nowrap!important;font-size:11.5px!important;padding:4px 6px!important}

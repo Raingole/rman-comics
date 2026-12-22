@@ -1,0 +1,40 @@
+#rmanLinkDialog {
+  inline-size: min(44rem, calc(100vw - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  overflow: auto;
+  border: 1px solid var(--line, currentColor);
+  border-radius: .75rem;
+  padding: 1rem 1.5rem;
+}
+#rmanLinkDialog :is(header, .rman-link-actions) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+#rmanLinkDialog header { justify-content: space-between; }
+#rmanLinkDialog form, #rmanLinkDialog label:not(.rman-link-check), #rmanLinkDialog details[open] {
+  display: grid;
+  gap: .5rem;
+}
+#rmanLinkDialog :is(input:not([type=checkbox]), textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  font: inherit;
+}
+#rmanLinkDialog textarea { resize: vertical; }
+#rmanLinkDialog input[type=checkbox] { width: auto; }
+#rmanLinkDialog .rman-link-check { display: flex; align-items: center; gap: .5rem; }
+#rmanLinkDialog [data-status] { min-height: 1.5em; }
+#rmanLinkDialog .rman-link-record {
+  display: grid;
+  gap: .5rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line, currentColor);
+  overflow-wrap: anywhere;
+}
+#rmanLinkDialog :is(h2, h3, h4, .rman-link-text) { margin: 0; }
+#rmanLinkDialog .rman-link-text { white-space: pre-wrap; }
+#rmanLinkDialog summary { cursor: pointer; }
+

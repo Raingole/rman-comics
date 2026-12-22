@@ -1,0 +1,28 @@
+/* Responsive vertical grid for all homepage rails (no horizontal scrollbars) */
+#homeView .home-rail{
+ display:grid!important;
+ grid-auto-flow:row!important;
+ grid-auto-columns:auto!important;
+ grid-template-columns:repeat(auto-fill,minmax(185px,1fr))!important;
+ gap:18px 16px!important;
+ overflow-x:visible!important;
+ overflow-y:visible!important;
+ scroll-snap-type:none!important;
+ padding:3px 2px 12px!important;
+}
+#homeView .home-rail .home-card{
+ width:auto!important;
+ min-width:0!important;
+ max-width:none!important;
+}
+#homeView .home-rail .home-cover{
+ width:100%!important;
+ aspect-ratio:3/4;
+ object-fit:cover;
+}
+@media (max-width:760px){
+ #homeView .home-rail{
+  grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important;
+  gap:14px 12px!important;
+ }
+}
