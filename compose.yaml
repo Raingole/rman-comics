@@ -1,0 +1,59 @@
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 DATA_DIR=/data
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt && useradd -u 10001 -m app
+COPY *.py .
+COPY static ./static
+USER 10001:10001
+EXPOSE 8080
+CMD ["gunicorn","--workers","1","--threads","8","--timeout","120","--bind","0.0.0.0:8080","app:app"]
+services:
+  pixiv-library:
+    build: .
+    image: pixiv-library-pixiv-library
+    environment:
+      RMAN_EXTERNAL_WORKER: "1"
+    container_name: pixiv-library
+    cpu_shares: 1024
+    cpus: 4.0
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    command: ["gunicorn", "--workers", "4", "--threads", "8", "--keep-alive", "15", "--timeout", "120", "--bind", "0.0.0.0:8080", "app:app"]
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    restart: unless-stopped
+    env_file: ./app.env
+    volumes:
+      - ./data:/data
+    networks:
+      - proxy
+    security_opt:
+      - no-new-privileges:true
+  render-worker:
+    image: pixiv-library-pixiv-library
+    container_name: rman-render-worker
+    command: ["python", "render_worker.py"]
+    restart: unless-stopped
+    cpus: 1.0
+    cpu_shares: 128
+    env_file: ./app.env
+    environment:
+      RMAN_WEB_URL: http://pixiv-library:8080
+    volumes:
+      - ./data:/data
+    networks:
+      - proxy
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      pixiv-library:
+        condition: service_healthy
+networks:
+  proxy:
+    external: true
+    name: pairdrop-proxy
